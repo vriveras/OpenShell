@@ -104,13 +104,22 @@ This keeps the gateway data model portable across storage backends and leaves
 room for future stores that can provide the same object, label, version, and
 scope semantics.
 
-Persisted state includes sandboxes, providers, SSH sessions, policy revisions,
-settings, inference configuration, and deployment records.
+Persisted state includes sandboxes, providers, provider credential refresh
+state, SSH sessions, policy revisions, settings, inference configuration, and
+deployment records. Provider refresh material is stored as a separate object
+scoped to the provider instance through `objects.scope`; the provider record
+keeps only the current injectable credential values and optional per-credential
+expiry timestamps.
 
 Policy and runtime settings are delivered together through the effective sandbox
 config path. A gateway-global policy can override sandbox-scoped policy. The
 sandbox supervisor polls for config revisions and hot-reloads dynamic policy
 when the policy engine accepts the update.
+
+Provider credential expiry is enforced during gateway-to-sandbox credential
+resolution and again by the sandbox placeholder resolver. This keeps expired
+credentials from resolving even when a running sandbox still has retained
+placeholder generations from an earlier provider credential snapshot.
 
 ## Supervisor Relay
 
